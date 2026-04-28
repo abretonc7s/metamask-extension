@@ -33086,6 +33086,28 @@ __metadata:
   languageName: node
   linkType: hard
 
+"lavamoat@patch:lavamoat@npm%3A11.1.1#./.yarn/patches/lavamoat-npm-11.1.1-2b4ab22a1d.patch::locator=metamask-crx%40workspace%3A.":
+  version: 11.1.1
+  resolution: "lavamoat@patch:lavamoat@npm%3A11.1.1#./.yarn/patches/lavamoat-npm-11.1.1-2b4ab22a1d.patch::version=11.1.1&hash=75272e&locator=metamask-crx%40workspace%3A."
+  dependencies:
+    "@babel/code-frame": "npm:7.29.0"
+    "@babel/highlight": "npm:7.25.9"
+    "@lavamoat/aa": "npm:^5.0.1"
+    bindings: "npm:1.5.0"
+    corepack: "npm:0.34.6"
+    htmlescape: "npm:1.1.1"
+    lavamoat-core: "npm:^18.0.2"
+    lavamoat-tofu: "npm:^9.0.1"
+    node-gyp-build: "npm:4.8.4"
+    resolve: "npm:1.22.12"
+    yargs: "npm:17.7.2"
+  bin:
+    lavamoat: src/cli.js
+    lavamoat-run-command: src/run-command.js
+  checksum: 10/c6685e86b99083e8a12d86188362a42267f21ba9b7a325a5f88c76fe36e6a3b76e67b8a59eca54eef00808238cf51a07624633569bbfc4ae57c69b618c1aa036
+  languageName: node
+  linkType: hard
+
 "lazy-cache@npm:^0.2.3":
   version: 0.2.7
   resolution: "lazy-cache@npm:0.2.7"

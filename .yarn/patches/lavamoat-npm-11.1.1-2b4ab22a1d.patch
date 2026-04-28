@@ -1,0 +1,21 @@
+diff --git a/src/resolve.js b/src/resolve.js
+index 68f86ef04b853ef501f0eb33de4f3491fd4853cb..4df6d2f8bcb2c4e249cb77fcfcdbb5d82bc73743 100644
+--- a/src/resolve.js
++++ b/src/resolve.js
+@@ -1,6 +1,7 @@
+ // @ts-check
+ const path = require('node:path')
+ const { isBuiltin, createRequire } = require('node:module')
++const { pathToFileURL } = require('node:url')
+ const resolve = require('resolve') // file extension omitted can be omitted, eg https://npmfs.com/package/yargs/17.0.1/yargs
+ // extensions we want the resolver to look for when given just the file name (it defaults to .js only)
+ const resolutionOmittedExtensions = ['.js', '.cjs', '.json']
+@@ -143,7 +144,7 @@ exports.makeResolver = ({ projectRoot }) => {
+     }
+
+     if (NATIVE_IGNORES_SYMLINKS || NATIVE_WITH_FALLBACK_ENABLED) {
+-      const refUrl = new URL(`file://${referrer}`)
++      const refUrl = pathToFileURL(referrer)
+       resolved = createRequire(refUrl).resolve(requestedName)
+       report.via = 'native'
+       if (
