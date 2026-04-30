@@ -9,13 +9,25 @@ import {
   RowAlertKey,
 } from '../../../../../components/app/confirm/info/row/constants';
 import { useEstimationFailed } from '../../gas/useEstimationFailed';
+import { useIsGaslessSupported } from '../../gas/useIsGaslessSupported';
+import { useTransactionMetadataRequest } from '../../transactions/useTransactionMetadataRequest';
 
 export function useGasEstimateFailedAlerts(): Alert[] {
   const t = useI18nContext();
   const estimationFailed = useEstimationFailed();
+  const transactionMeta = useTransactionMetadataRequest();
+
+  const {
+    isSupported: isGaslessSupported,
+    pending: isGaslessSupportCheckPending,
+  } = useIsGaslessSupported();
 
   return useMemo(() => {
-    if (!estimationFailed) {
+    if (
+      !estimationFailed ||
+      (transactionMeta?.isGasFeeSponsored &&
+        (isGaslessSupportCheckPending || isGaslessSupported))
+    ) {
       return [];
     }
 
@@ -34,5 +46,11 @@ export function useGasEstimateFailedAlerts(): Alert[] {
         severity: Severity.Warning,
       },
     ];
-  }, [estimationFailed]);
+  }, [
+    t,
+    estimationFailed,
+    transactionMeta?.isGasFeeSponsored,
+    isGaslessSupportCheckPending,
+    isGaslessSupported,
+  ]);
 }
