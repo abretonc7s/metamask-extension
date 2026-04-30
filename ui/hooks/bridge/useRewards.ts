@@ -38,6 +38,9 @@ import {
 } from '../../ducks/rewards/selectors';
 import { usePrimaryWalletGroupAccounts } from '../rewards/usePrimaryWalletGroupAccounts';
 
+// Set to true when a rewards season is active and points estimation should run.
+const REWARDS_SEASON_ACTIVE = false;
+
 /**
  *
  * @param totalFeeAmountUsd - The total fee amount in USD
@@ -229,8 +232,14 @@ export const useRewardsWithQuote = ({
           >['quote']
         | null,
     ) => {
-      // Skip if no active quote or missing required data
-      if (!estimationQuoteArg || !fromAddress || !chainId || !rewardsEnabled) {
+      // Skip if no active quote or missing required data, or if no season is active
+      if (
+        !REWARDS_SEASON_ACTIVE ||
+        !estimationQuoteArg ||
+        !fromAddress ||
+        !chainId ||
+        !rewardsEnabled
+      ) {
         setEstimatedPoints(null);
         setShouldShowRewardsRow(false);
         setAccountOptedIn(null);

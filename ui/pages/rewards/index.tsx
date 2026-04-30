@@ -11,7 +11,9 @@ import { DEFAULT_ROUTE } from '../../helpers/constants/routes';
 import {
   setOnboardingModalOpen,
   setOnboardingReferralCode,
+  setRewardsDeeplinkUrl,
 } from '../../ducks/rewards';
+import { REWARDS_DEEPLINK_BASE_URL } from '../../components/app/rewards/utils/constants';
 
 const RewardsPage: React.FC = () => {
   const rewardsEnabled = useSelector(selectRewardsEnabled);
@@ -30,6 +32,9 @@ const RewardsPage: React.FC = () => {
         dispatch(setOnboardingReferralCode(null));
       }
 
+      dispatch(
+        setRewardsDeeplinkUrl(REWARDS_DEEPLINK_BASE_URL + location.search),
+      );
       dispatch(setOnboardingModalOpen(true));
     }
 
