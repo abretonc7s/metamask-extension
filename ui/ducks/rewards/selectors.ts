@@ -96,6 +96,3 @@ export const selectRewardsBadgeHidden = (state: MetaMaskReduxState) =>
 export const selectRewardsAccountLinkedTimestamp = (
   state: MetaMaskReduxState,
 ) => state.rewards?.accountLinkedTimestamp ?? null;
-
-export const selectRewardsDeeplinkUrl = (state: MetaMaskReduxState) =>
-  state.rewards.rewardsDeeplinkUrl ?? null;

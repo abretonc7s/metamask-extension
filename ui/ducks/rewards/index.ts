@@ -33,8 +33,6 @@ export type RewardsState = {
   rewardsBadgeHidden: boolean;
   // Account linked timestamp (when an account is linked to a subscription)
   accountLinkedTimestamp: number | null;
-  // Full deeplink URL stored when user arrives via a rewards deeplink, used as QR code value
-  rewardsDeeplinkUrl: string | null;
 };
 
 export const initialState: RewardsState = {
@@ -68,8 +66,6 @@ export const initialState: RewardsState = {
   rewardsBadgeHidden: true,
   // Account linked timestamp
   accountLinkedTimestamp: null,
-  // Deeplink URL for QR code
-  rewardsDeeplinkUrl: null,
 };
 
 const rewardsSlice = createSlice({
@@ -183,10 +179,6 @@ const rewardsSlice = createSlice({
     ) => {
       state.accountLinkedTimestamp = action.payload;
     },
-
-    setRewardsDeeplinkUrl: (state, action: PayloadAction<string | null>) => {
-      state.rewardsDeeplinkUrl = action.payload;
-    },
   },
 });
 
@@ -206,7 +198,6 @@ export const {
   setErrorToast,
   setRewardsBadgeHidden,
   setRewardsAccountLinkedTimestamp,
-  setRewardsDeeplinkUrl,
 } = rewardsSlice.actions;
 
 export default rewardsSlice.reducer;
