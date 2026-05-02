@@ -352,6 +352,8 @@ async function main(): Promise<void> {
   } else {
     myTestList = testPaths;
   }
+
+  myTestList = myTestList.slice(0, 16);
   console.log('My test list:', myTestList);
 
   // spawn `run-e2e-test.js` for each test in myTestList

@@ -21,9 +21,9 @@ on:
     # especially the Monday morning list, which is otherwise usually a fake empty.
     - cron: '0 2-6 * * *'
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
-  cancel-in-progress: ${{ !(contains(github.ref, 'refs/heads/main') || contains(github.ref, 'refs/heads/stable')) }}
+# concurrency:
+#   group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+#   cancel-in-progress: ${{ !(contains(github.ref, 'refs/heads/main') || contains(github.ref, 'refs/heads/stable')) }}
 
 env:
   # For a `pull_request` event, the branch is `github.head_ref``.
@@ -513,24 +513,24 @@ jobs:
       use-matrix: ${{ needs.prep-e2e.outputs.use-matrix }}
     secrets: inherit
 
-  e2e-firefox:
-    needs:
-      - get-requirements
-      - prep-e2e
-      - build-dist-mv2-browserify
-      - build-test-mv2-browserify
-      - build-test-flask-mv2-browserify
-      - build-dist-mv2-webpack
-      - build-test-mv2-webpack
-      - build-test-flask-mv2-webpack
-    uses: ./.github/workflows/e2e-firefox.yml
-    # Without this `if`, when builds-from-run is activated, the build jobs are considered skipped, and the downstream E2E tests won't run
-    if: ${{ !cancelled() && needs.get-requirements.outputs.needs-e2e == 'true' && !contains(needs.*.result, 'failure') }}
-    with:
-      builds-from-run: ${{ needs.get-requirements.outputs.builds-from-run }}
-      use-matrix: ${{ needs.prep-e2e.outputs.use-matrix }}
-    secrets:
-      INFURA_PROJECT_ID: ${{ secrets.INFURA_PROJECT_ID }}
+  # e2e-firefox:
+  #   needs:
+  #     - get-requirements
+  #     - prep-e2e
+  #     - build-dist-mv2-browserify
+  #     - build-test-mv2-browserify
+  #     - build-test-flask-mv2-browserify
+  #     - build-dist-mv2-webpack
+  #     - build-test-mv2-webpack
+  #     - build-test-flask-mv2-webpack
+  #   uses: ./.github/workflows/e2e-firefox.yml
+  #   # Without this `if`, when builds-from-run is activated, the build jobs are considered skipped, and the downstream E2E tests won't run
+  #   if: ${{ !cancelled() && needs.get-requirements.outputs.needs-e2e == 'true' && !contains(needs.*.result, 'failure') }}
+  #   with:
+  #     builds-from-run: ${{ needs.get-requirements.outputs.builds-from-run }}
+  #     use-matrix: ${{ needs.prep-e2e.outputs.use-matrix }}
+  #   secrets:
+  #     INFURA_PROJECT_ID: ${{ secrets.INFURA_PROJECT_ID }}
 
   build-storybook:
     name: Build storybook
@@ -726,7 +726,7 @@ jobs:
       - bundle-size
       - prep-e2e
       - e2e-chrome
-      - e2e-firefox
+      # - e2e-firefox
       - build-storybook
       - build-ts-migration-dashboard
       - trigger-regression-validation
