@@ -81,6 +81,8 @@ jobs:
       PR_NUMBER: ${{ github.event.pull_request.number || '' }}
       TEST_SUITE_NAME: ${{ inputs.test-suite-name }}
       RUN_ATTEMPT: ${{ github.run_attempt }}
+      SELENIUM_HEADLESS: true
+      HEADLESS: true
     steps:
       - name: Checkout and setup environment
         uses: MetaMask/action-checkout-and-setup@v3
