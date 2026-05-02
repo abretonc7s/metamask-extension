@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Snapshot system resources for diagnosing leaks across test files.
-# Designed to be cheap (<100ms) and safe to call frequently.
-# Output is appended to $SNAPSHOT_LOG (default: test-artifacts/resource-snapshot.log)
+# Instrumented + hardened resource snapshot.
+# Each section has a timeout so nothing can hang the test run.
 
 set -u
 
@@ -9,49 +8,52 @@ LOG="${SNAPSHOT_LOG:-test-artifacts/resource-snapshot.log}"
 LABEL="${1:-unlabeled}"
 mkdir -p "$(dirname "$LOG")"
 
+# Run a command with a timeout and a section header. Never fails.
+section() {
+  local name="$1"; shift
+  local start_ns end_ns
+  start_ns=$(date +%s%N)
+  echo "--- $name ---"
+  timeout --foreground --kill-after=1s 3s "$@" 2>&1 || echo "[section '$name' timed out or errored: $?]"
+  end_ns=$(date +%s%N)
+  echo "[took $(( (end_ns - start_ns) / 1000000 ))ms]"
+}
+
 {
-  echo "===== $(date -u +%Y-%m-%dT%H:%M:%SZ) label=$LABEL ====="
+  echo "===== $(date -u +%Y-%m-%dT%H:%M:%SZ) label=$LABEL pid=$$ ====="
 
-  echo "--- ulimits (soft) ---"
-  ulimit -Sn -Su -Sv 2>/dev/null || ulimit -a
+  section "ulimits" bash -c 'ulimit -Sn; ulimit -Su; ulimit -Sv'
 
-  echo "--- process counts ---"
-  ps -eo comm= | sort | uniq -c | sort -rn | head -15
+  section "process counts" bash -c "ps -eo comm= | sort | uniq -c | sort -rn | head -15"
 
-  echo "--- chrome/driver/node FDs ---"
-  # Count FDs per relevant process. Use /proc when available.
-  for pid in $(pgrep -f 'chrome|chromedriver|geckodriver|node|anvil' 2>/dev/null); do
+  section "system FD usage" bash -c '[ -r /proc/sys/fs/file-nr ] && cat /proc/sys/fs/file-nr || echo "n/a"'
+
+  section "memory" bash -c "free -m | head -2"
+
+  section "/dev/shm" bash -c "df -h /dev/shm | tail -1"
+
+  section "/tmp df" bash -c "df -h /tmp | tail -1"
+
+  # Skip `du` entirely — it's the most likely hanger. Use find with a depth limit instead.
+  section "/tmp top entries" bash -c "ls -la /tmp 2>/dev/null | head -20"
+
+  section "zombies" bash -c "ps -eo pid,ppid,state,comm | awk '\$3==\"Z\"'"
+
+  section "sockets" bash -c "ss -tan 2>/dev/null | awk 'NR>1 {print \$1}' | sort | uniq -c | sort -rn | head -10"
+
+  # FD-per-process loop with explicit timeout per pid
+  echo "--- chrome/driver FDs ---"
+  start_ns=$(date +%s%N)
+  pids=$(pgrep -f 'chromedriver|chrome|geckodriver|anvil' 2>/dev/null | head -30 || true)
+  for pid in $pids; do
     if [ -d "/proc/$pid/fd" ]; then
-      fds=$(ls "/proc/$pid/fd" 2>/dev/null | wc -l)
-      comm=$(cat "/proc/$pid/comm" 2>/dev/null || echo '?')
+      fds=$(timeout 1s bash -c "ls /proc/$pid/fd 2>/dev/null | wc -l" || echo "?")
+      comm=$(timeout 1s cat "/proc/$pid/comm" 2>/dev/null || echo '?')
       printf '  pid=%s fds=%s comm=%s\n' "$pid" "$fds" "$comm"
     fi
   done
-
-  echo "--- system FD usage ---"
-  if [ -r /proc/sys/fs/file-nr ]; then
-    # allocated, free, max
-    cat /proc/sys/fs/file-nr
-  fi
-
-  echo "--- zombies ---"
-  ps -eo pid,ppid,state,comm | awk '$3=="Z" { print }' || true
-
-  echo "--- /tmp usage ---"
-  df -h /tmp 2>/dev/null | tail -1
-  # Largest items in /tmp without recursing too deeply
-  du -sh /tmp/.org.chromium.* /tmp/scoped_dir* /tmp/playwright* 2>/dev/null | sort -h | tail -10 || true
-
-  echo "--- /dev/shm usage ---"
-  df -h /dev/shm 2>/dev/null | tail -1
-
-  echo "--- memory ---"
-  free -m 2>/dev/null | head -2
-
-  echo "--- sockets (TIME_WAIT/CLOSE_WAIT counts) ---"
-  if command -v ss >/dev/null 2>&1; then
-    ss -tan 2>/dev/null | awk 'NR>1 {print $1}' | sort | uniq -c | sort -rn
-  fi
+  end_ns=$(date +%s%N)
+  echo "[took $(( (end_ns - start_ns) / 1000000 ))ms]"
 
   echo
 } >> "$LOG" 2>&1

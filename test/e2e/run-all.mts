@@ -358,7 +358,7 @@ async function main(): Promise<void> {
   for (let i = 0; i < myTestList.length; i++) {
     const testFile = myTestList[i];
     if (testFile !== '') {
-      await runInShell('bash ');
+      snapshotResources('Testfile ' + i);
 
       console.log(
         `\nExecuting testFile (${i + 1} of ${
@@ -378,18 +378,16 @@ async function main(): Promise<void> {
 const execFileAsync = promisify(execFile);
 const SCRIPT_PATH = path.resolve(__dirname, 'resource-snapshot.sh');
 
-async function snapshotResources(label: string): Promise<void> {
-  if (process.platform !== 'linux') return; // /proc-based; skip on macOS/Windows
+export async function snapshotResources(label: string): Promise<void> {
+  if (process.platform !== 'linux') return;
   try {
     await execFileAsync('bash', [SCRIPT_PATH, label], {
-      timeout: 5_000,
-      // Inherit env so SNAPSHOT_LOG override works if set in workflow
+      timeout: 10_000, // hard kill after 10s
+      killSignal: 'SIGKILL', // don't let it ignore SIGTERM
       env: process.env,
     });
   } catch (err) {
-    // Log but don't fail the test
-    // eslint-disable-next-line no-console
-    console.warn(`[resource-snapshot] failed for "${label}":`, err);
+    console.warn(`[resource-snapshot] "${label}":`, (err as Error).message);
   }
 }
 
