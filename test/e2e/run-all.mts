@@ -16,6 +16,8 @@ import {
   readChangedAndFilterE2eChangedFiles,
   shouldE2eQualityGateBeSkipped,
 } from './changedFilesUtil.js';
+import { promisify } from 'node:util';
+import { execFile } from 'node:child_process';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -356,6 +358,8 @@ async function main(): Promise<void> {
   for (let i = 0; i < myTestList.length; i++) {
     const testFile = myTestList[i];
     if (testFile !== '') {
+      await runInShell('bash ');
+
       console.log(
         `\nExecuting testFile (${i + 1} of ${
           myTestList.length
@@ -368,6 +372,24 @@ async function main(): Promise<void> {
         : [];
       await runInShell('node', [...args, ...qualityGateArg, testFile]);
     }
+  }
+}
+
+const execFileAsync = promisify(execFile);
+const SCRIPT_PATH = path.resolve(__dirname, 'resource-snapshot.sh');
+
+async function snapshotResources(label: string): Promise<void> {
+  if (process.platform !== 'linux') return; // /proc-based; skip on macOS/Windows
+  try {
+    await execFileAsync('bash', [SCRIPT_PATH, label], {
+      timeout: 5_000,
+      // Inherit env so SNAPSHOT_LOG override works if set in workflow
+      env: process.env,
+    });
+  } catch (err) {
+    // Log but don't fail the test
+    // eslint-disable-next-line no-console
+    console.warn(`[resource-snapshot] failed for "${label}":`, err);
   }
 }
 
