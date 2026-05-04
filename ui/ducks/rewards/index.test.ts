@@ -17,6 +17,7 @@ import rewardsReducer, {
   setSeasonStatusError,
   setErrorToast,
   setRewardsBadgeHidden,
+  setRewardsDeeplinkUrl,
 } from '.';
 
 describe('Ducks - Rewards', () => {
@@ -227,6 +228,23 @@ describe('Ducks - Rewards', () => {
       expect(actions[0].type).toBe('rewards/setRewardsBadgeHidden');
       const newState = rewardsReducer(initialState, actions[0]);
       expect(newState.rewardsBadgeHidden).toBe(false);
+    });
+
+    it('setRewardsDeeplinkUrl stores the deeplink URL', () => {
+      const url = 'https://link.metamask.io/rewards?referral=ABC123';
+      store.dispatch(setRewardsDeeplinkUrl(url));
+      const actions = store.getActions();
+      expect(actions[0].type).toBe('rewards/setRewardsDeeplinkUrl');
+      const newState = rewardsReducer(initialState, actions[0]);
+      expect(newState.rewardsDeeplinkUrl).toBe(url);
+    });
+
+    it('setRewardsDeeplinkUrl clears the deeplink URL when passed null', () => {
+      store.dispatch(setRewardsDeeplinkUrl(null));
+      const actions = store.getActions();
+      expect(actions[0].type).toBe('rewards/setRewardsDeeplinkUrl');
+      const newState = rewardsReducer(initialState, actions[0]);
+      expect(newState.rewardsDeeplinkUrl).toBeNull();
     });
   });
 });
