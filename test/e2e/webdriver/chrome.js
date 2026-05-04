@@ -80,7 +80,7 @@ class ChromeDriver {
 
     // Chrome 136+ hides extension windows from window_handles by default.
     // This capability makes extension target pages (like dialogs) available again.
-    if (process.env.CHROME_USE_SYSTEM) {
+    if (process.env.CHROME_VERSION_OVERRIDE) {
       options.set('enableExtensionTargets', true);
     }
 
@@ -94,11 +94,9 @@ class ChromeDriver {
       },
     });
 
-    // Temporarily lock to version 126
-    // On bare runners, skip the pin so Selenium uses the system-installed Chrome.
-    if (!process.env.CHROME_USE_SYSTEM) {
-      options.setBrowserVersion('126');
-    }
+    // Pin to Chrome 126 by default; allow override for bare-runner experiments.
+    // Selenium Manager downloads Chrome for Testing (CfT) for the pinned version.
+    options.setBrowserVersion(process.env.CHROME_VERSION_OVERRIDE || '126');
 
     // Allow disabling DoT local testing
     if (process.env.SELENIUM_USE_SYSTEM_DN) {

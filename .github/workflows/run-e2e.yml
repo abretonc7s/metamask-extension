@@ -195,14 +195,20 @@ jobs:
       RUN_ATTEMPT: ${{ github.run_attempt }}
       # Run headless — no Xvfb/DISPLAY needed
       SELENIUM_HEADLESS: 'true'
-      # Use the system-installed Chrome instead of downloading Chrome 126
-      CHROME_USE_SYSTEM: 'true'
+      # Use Chrome for Testing 140 instead of the default 126.
+      # Selenium Manager downloads CfT (not branded Chrome), so --load-extension works.
+      CHROME_VERSION_OVERRIDE: '140'
     steps:
       - name: Checkout and setup environment
         uses: MetaMask/action-checkout-and-setup@v3
         with:
           is-high-risk-environment: false
           skip-allow-scripts: true
+
+      # CfT 140 binary needs shared libs that aren't on bare ubuntu-latest.
+      # Installing google-chrome-stable via apt pulls in the full lib tree.
+      - name: Install Chrome runtime dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends google-chrome-stable
 
       - name: Restore .metamask folder
         id: restore-metamask
