@@ -202,10 +202,11 @@ jobs:
           is-high-risk-environment: false
           skip-allow-scripts: true
 
-      # CfT 126 binary needs shared libs that aren't on bare ubuntu-latest.
-      # Installing google-chrome-stable via apt pulls in the full lib tree.
-      - name: Install Chrome runtime dependencies
-        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends google-chrome-stable
+      # CfT 126 binary needs shared libs (libatk, libgbm, etc.).
+      # ubuntu-latest ships google-chrome-stable, so libs are already present.
+      # Only install if missing (avoids 20s apt-get update).
+      - name: Ensure Chrome shared libs
+        run: dpkg -s google-chrome-stable >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends google-chrome-stable)
 
       - name: Restore .metamask folder
         id: restore-metamask
