@@ -84,7 +84,7 @@ async function runningOnGitHubActions(fullTestList: string[]) {
   // Determine the test matrix division
   // GitHub Actions uses matrix.index (0-based) and matrix.total values for test splitting
   const matrixIndex = parseInt(process.env.MATRIX_INDEX || '0', 10);
-  const matrixTotal = 20; // parseInt(process.env.MATRIX_TOTAL || '1', 10);
+  const matrixTotal = parseInt(process.env.MATRIX_TOTAL || '1', 10);
   const runAttempt = parseInt(process.env.RUN_ATTEMPT || '1', 10);
   const previousResultsPath = process.env.PREVIOUS_RESULTS_PATH;
 
@@ -353,7 +353,6 @@ async function main(): Promise<void> {
     myTestList = testPaths;
   }
 
-  myTestList = myTestList.slice(0, 16);
   console.log('My test list:', myTestList);
 
   // spawn `run-e2e-test.js` for each test in myTestList

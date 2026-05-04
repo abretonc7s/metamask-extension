@@ -47,6 +47,8 @@ on:
 
 jobs:
   run-e2e:
+    # Temporarily disabled — testing bare runner as replacement
+    if: false
     name: ${{ inputs.test-suite-name }}${{ inputs.matrix-total > 1 && format(' ({0})', inputs.matrix-index) || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
