@@ -170,3 +170,105 @@ jobs:
         with:
           name: ${{ env.JOB_NAME }}
           path: ${{ inputs.test-artifacts-path }}
+
+  # Experimental bare-runner twin — runs headless on ubuntu-latest without a container.
+  run-e2e-bare:
+    name: ${{ inputs.test-suite-name }}${{ inputs.matrix-total > 1 && format(' ({0})', inputs.matrix-index) || '' }} (bare)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      INFURA_PROJECT_ID: ${{ secrets.INFURA_PROJECT_ID }}
+      ASSETS_UNIFIED_STATE_ENABLED: 'false'
+      SENTRY_DSN_PERFORMANCE: ${{ vars.SENTRY_DSN_PERFORMANCE }}
+      FORCE_COLOR: '1'
+      BRANCH: ${{ github.head_ref || github.ref_name }}
+      HEAD_COMMIT_HASH: ${{ github.event.pull_request.head.sha || github.sha }}
+      IS_FORK: ${{ github.event.repository.fork }}
+      IS_CROSS_REPO_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+      MATRIX_INDEX: ${{ inputs.matrix-index }}
+      MATRIX_TOTAL: ${{ inputs.matrix-total }}
+      JOB_NAME: ${{ inputs.test-suite-name }}${{ inputs.matrix-total > 1 && format(' ({0})', inputs.matrix-index) || '' }}-bare
+      RUN_ID: ${{ github.run_id }}
+      PR_NUMBER: ${{ github.event.pull_request.number || '' }}
+      TEST_SUITE_NAME: ${{ inputs.test-suite-name }}
+      RUN_ATTEMPT: ${{ github.run_attempt }}
+      # Run headless — no Xvfb/DISPLAY needed
+      SELENIUM_HEADLESS: 'true'
+    steps:
+      - name: Checkout and setup environment
+        uses: MetaMask/action-checkout-and-setup@v3
+        with:
+          is-high-risk-environment: false
+          skip-allow-scripts: true
+
+      - name: Restore .metamask folder
+        id: restore-metamask
+        uses: actions/cache/restore@v5
+        with:
+          path: .metamask
+          key: .metamask-${{ hashFiles('yarn.lock') }}
+          fail-on-cache-miss: false
+
+      - name: Install anvil if cache missed
+        if: ${{ steps.restore-metamask.outputs.cache-hit != 'true'}}
+        run: yarn mm-foundryup
+
+      - name: Download build artifact
+        if: ${{ inputs.build-artifact != '' }}
+        id: download-build-artifact
+        continue-on-error: true
+        uses: actions/download-artifact@v7
+        with:
+          name: ${{ inputs.build-artifact }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ inputs.builds-from-run }}
+
+      - run: ${{ inputs.build-command }}
+        if: ${{ inputs.build-command != '' && (inputs.build-artifact == '' || steps.download-build-artifact.outcome == 'failure') }}
+
+      - name: Download changed-files artifact
+        if: ${{ env.BRANCH != 'main' }}
+        id: download-changed-files
+        continue-on-error: true
+        uses: actions/download-artifact@v7
+        with:
+          name: changed-files
+          path: ./changed-files/
+
+      - run: yarn tsx .github/scripts/git-diff-default-branch.mts
+        if: ${{ steps.download-changed-files.outcome == 'failure' }}
+
+      - name: Download test-runs-for-splitting
+        uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          name: test-runs-for-splitting
+          path: test/test-results/
+
+      - name: Download previous test results (on re-run)
+        if: ${{ github.run_attempt > 1 }}
+        id: download-previous-results
+        continue-on-error: true
+        uses: actions/download-artifact@v7
+        with:
+          name: ${{ env.JOB_NAME }}
+          path: ./previous-test-results/
+
+      - name: Run E2E tests
+        timeout-minutes: ${{ inputs.test-timeout-minutes }}
+        run: ${{ inputs.test-command }} --retries 1
+        env:
+          PROPERTIES: 'JOB_NAME:${{ env.JOB_NAME }},RUN_ID:${{ env.RUN_ID }},PR_NUMBER:${{ env.PR_NUMBER }}'
+          PREVIOUS_RESULTS_PATH: ${{ steps.download-previous-results.outcome == 'success' && './previous-test-results/test/test-results/e2e' || '' }}
+
+      - name: Merge previous test results (on re-run)
+        if: ${{ !cancelled() && github.run_attempt > 1 && steps.download-previous-results.outcome == 'success' }}
+        run: yarn tsx .github/scripts/merge-test-results.mts ./previous-test-results/test/test-results/e2e ./test/test-results/e2e
+
+      - name: Upload test artifacts
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ env.JOB_NAME }}
+          path: ${{ inputs.test-artifacts-path }}
