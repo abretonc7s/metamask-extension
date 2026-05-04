@@ -34,7 +34,8 @@ class ChromeDriver {
   }) {
     const args = [
       `--proxy-server=${getProxyServer(proxyPort)}`, // Set proxy in the way that doesn't interfere with Selenium Manager
-      '--disable-features=OptimizationGuideModelDownloading,OptimizationHintsFetching,OptimizationTargetPrediction,OptimizationHints,NetworkTimeServiceQuerying', // Stop chrome from calling home so much (auto-downloads of AI models; time sync)
+      '--disable-features=OptimizationGuideModelDownloading,OptimizationHintsFetching,OptimizationTargetPrediction,OptimizationHints,NetworkTimeServiceQuerying,Crashpad', // Stop chrome from calling home so much (auto-downloads of AI models; time sync); disable Crashpad to prevent orphaned crash-reporter processes
+      '--disable-crash-reporter', // Prevent chrome_crashpad_handler zombie accumulation in CI
       '--disable-component-update', // Stop chrome from calling home so much (auto-update)
       '--disable-dev-shm-usage',
     ];
@@ -64,10 +65,15 @@ class ChromeDriver {
       args.push('--disable-gpu');
     }
 
-    console.warn(
-      '*** Running e2e tests in headless mode is experimental and some tests are known to fail for unknown reasons',
-    );
-    args.push('--headless=new');
+    if (isHeadless('SELENIUM')) {
+      // TODO: Remove notice and consider non-experimental when results are consistent
+      console.warn(
+        '*** Running e2e tests in headless mode is experimental and some tests are known to fail for unknown reasons',
+      );
+      args.push('--headless=new');
+    } else {
+      args.push('--no-sandbox');
+    }
 
     const options = new chrome.Options().addArguments(args);
     options.setAcceptInsecureCerts(true);

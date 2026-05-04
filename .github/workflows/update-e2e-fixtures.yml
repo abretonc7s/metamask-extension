@@ -141,6 +141,7 @@ jobs:
       - prepare
     container:
       image: ghcr.io/metamask/metamask-extension-e2e-image:v1.0.0
+      options: --init --shm-size=2g
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}

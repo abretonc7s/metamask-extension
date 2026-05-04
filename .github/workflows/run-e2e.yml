@@ -50,11 +50,12 @@ jobs:
     name: ${{ inputs.test-suite-name }}${{ inputs.matrix-total > 1 && format(' ({0})', inputs.matrix-index) || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    # container:
-    #   image: ghcr.io/metamask/metamask-extension-e2e-image:v1.0.0
-    #   credentials:
-    #     username: ${{ github.actor }}
-    #     password: ${{ secrets.GITHUB_TOKEN }}
+    container:
+      image: ghcr.io/metamask/metamask-extension-e2e-image:v1.0.0
+      options: --init --shm-size=2g
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # This is to support tests that set manifestFlags.testing.infuraProjectId, such as power-user.spec.ts
@@ -81,8 +82,6 @@ jobs:
       PR_NUMBER: ${{ github.event.pull_request.number || '' }}
       TEST_SUITE_NAME: ${{ inputs.test-suite-name }}
       RUN_ATTEMPT: ${{ github.run_attempt }}
-      SELENIUM_HEADLESS: true
-      HEADLESS: true
     steps:
       - name: Checkout and setup environment
         uses: MetaMask/action-checkout-and-setup@v3
