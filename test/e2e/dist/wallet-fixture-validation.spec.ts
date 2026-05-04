@@ -155,6 +155,14 @@ describe('Wallet State', function () {
         const homePage = new HomePage(driver);
         await homePage.checkPageIsLoaded();
 
+        // Headless Chrome defaults to 800x600, which is too narrow for the
+        // settings-v2 layout. Resize so the assets tab and its toggles are
+        // visible.
+        await driver.driver.manage().window().setRect({
+          width: 1280,
+          height: 960,
+        });
+
         // Set the settings to match the desired fixture state:
         // 1. enabled native balance and 2. enabled test networks
         await enableNativeTokenAsMainBalance(driver);

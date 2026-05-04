@@ -72,9 +72,6 @@ class ChromeDriver {
         '*** Running e2e tests in headless mode is experimental and some tests are known to fail for unknown reasons',
       );
       args.push('--headless=new');
-      // Headless Chrome defaults to 800x600, which is too narrow for
-      // settings-v2 and other layouts that rely on wider breakpoints.
-      args.push('--window-size=1280,720');
     }
 
     const options = new chrome.Options().addArguments(args);
