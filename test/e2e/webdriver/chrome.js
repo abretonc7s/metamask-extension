@@ -88,7 +88,10 @@ class ChromeDriver {
     });
 
     // Temporarily lock to version 126
-    options.setBrowserVersion('126');
+    // On bare runners, skip the pin so Selenium uses the system-installed Chrome.
+    if (!process.env.CHROME_USE_SYSTEM) {
+      options.setBrowserVersion('126');
+    }
 
     // Allow disabling DoT local testing
     if (process.env.SELENIUM_USE_SYSTEM_DN) {
