@@ -84,7 +84,7 @@ async function runningOnGitHubActions(fullTestList: string[]) {
   // Determine the test matrix division
   // GitHub Actions uses matrix.index (0-based) and matrix.total values for test splitting
   const matrixIndex = parseInt(process.env.MATRIX_INDEX || '0', 10);
-  const matrixTotal = parseInt(process.env.MATRIX_TOTAL || '1', 10);
+  const matrixTotal = 20; // parseInt(process.env.MATRIX_TOTAL || '1', 10);
   const runAttempt = parseInt(process.env.RUN_ATTEMPT || '1', 10);
   const previousResultsPath = process.env.PREVIOUS_RESULTS_PATH;
 
@@ -383,11 +383,15 @@ const SCRIPT_PATH = path.resolve(__dirname, 'resource-snapshot.sh');
 export async function snapshotResources(label: string): Promise<void> {
   if (process.platform !== 'linux') return;
   try {
-    await execFileAsync('bash', [SCRIPT_PATH, label], {
+    const { stderr } = await execFileAsync('bash', [SCRIPT_PATH, label], {
       timeout: 10_000, // hard kill after 10s
       killSignal: 'SIGKILL', // don't let it ignore SIGTERM
       env: process.env,
     });
+    // execFileAsync captures stdio; print the summary line to the console
+    if (stderr) {
+      process.stderr.write(stderr);
+    }
   } catch (err) {
     console.warn(`[resource-snapshot] "${label}":`, (err as Error).message);
   }

@@ -60,7 +60,7 @@ section() {
 
 # Print a compact one-liner to stderr so it's visible in CI even if stdout is buffered
 procs=$(ps -eo comm= 2>/dev/null | wc -l)
-zombies=$(ps -eo state= 2>/dev/null | grep -c Z || true)
+zombies=$(ps -eo state= 2>/dev/null | awk '$1=="Z"{n++} END{print n+0}')
 chrome=$(pgrep -c -f 'chrome' 2>/dev/null || echo 0)
 crashpad=$(pgrep -c -f 'chrome_crashpad' 2>/dev/null || echo 0)
 mem_avail=$(awk '/MemAvailable/{print int($2/1024)"M"}' /proc/meminfo 2>/dev/null || echo '?')
