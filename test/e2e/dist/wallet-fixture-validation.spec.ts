@@ -116,11 +116,15 @@ describe('Wallet State', function () {
         title: this.test?.fullTitle(),
       },
       async ({ driver }) => {
+        console.log('bips 0');
+
         // we don't need to use navigate since MM will automatically open a new window in prod build
         await driver.waitAndSwitchToWindowWithTitle(
           2,
           WINDOW_TITLES.ExtensionInFullScreenView,
         );
+
+        console.log('bips 1');
 
         // Perform the onboarding manual steps with e2e SRP and password to generate the logged in state
         await importSRPOnboardingFlow({
@@ -132,6 +136,8 @@ describe('Wallet State', function () {
           needNavigateToNewPage: false,
         });
 
+        console.log('bips 2');
+
         // Add custom network during onboarding privacy settings
         await addCustomNetworkInOnboardingPrivacySettings({
           driver,
@@ -140,6 +146,8 @@ describe('Wallet State', function () {
           currencySymbol,
           networkUrl,
         });
+
+        console.log('bips 3');
 
         // Handle sidepanel navigation if needed
         await handleSidepanelPostOnboarding(driver);
