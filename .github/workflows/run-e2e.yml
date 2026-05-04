@@ -41,6 +41,10 @@ on:
           ./test-artifacts
           ./test/test-results/e2e
         description: The path to the test artifacts
+      headless:
+        type: boolean
+        default: true
+        description: Run browser in headless mode (false starts Xvfb instead)
     secrets:
       INFURA_PROJECT_ID:
         required: false
@@ -193,8 +197,8 @@ jobs:
       PR_NUMBER: ${{ github.event.pull_request.number || '' }}
       TEST_SUITE_NAME: ${{ inputs.test-suite-name }}
       RUN_ATTEMPT: ${{ github.run_attempt }}
-      # Run headless — no Xvfb/DISPLAY needed
-      SELENIUM_HEADLESS: 'true'
+      SELENIUM_HEADLESS: ${{ inputs.headless && 'true' || '' }}
+      DISPLAY: ${{ inputs.headless && '' || ':99' }}
     steps:
       - name: Checkout and setup environment
         uses: MetaMask/action-checkout-and-setup@v3
@@ -213,6 +217,10 @@ jobs:
       - name: Install anvil if cache missed
         if: ${{ steps.restore-metamask.outputs.cache-hit != 'true'}}
         run: yarn mm-foundryup
+
+      - name: Configure Xvfb
+        if: ${{ !inputs.headless }}
+        run: Xvfb -ac :99 -screen 0 1280x1024x16 &
 
       - name: Download build artifact
         if: ${{ inputs.build-artifact != '' }}

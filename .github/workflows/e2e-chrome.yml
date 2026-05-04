@@ -79,6 +79,7 @@ jobs:
       build-artifact: build-dist-browserify
       test-command: yarn test:e2e:chrome:dist
       builds-from-run: ${{ inputs.builds-from-run }}
+      headless: false
 
   test-e2e-chrome-api-specs:
     uses: ./.github/workflows/run-e2e.yml
@@ -158,6 +159,7 @@ jobs:
       build-artifact: build-dist-webpack
       test-command: yarn test:e2e:chrome:dist
       builds-from-run: ${{ inputs.builds-from-run }}
+      headless: false
 
   test-e2e-chrome-api-specs-webpack:
     uses: ./.github/workflows/run-e2e.yml
