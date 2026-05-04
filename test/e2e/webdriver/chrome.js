@@ -34,7 +34,7 @@ class ChromeDriver {
   }) {
     const args = [
       `--proxy-server=${getProxyServer(proxyPort)}`, // Set proxy in the way that doesn't interfere with Selenium Manager
-      '--disable-features=OptimizationGuideModelDownloading,OptimizationHintsFetching,OptimizationTargetPrediction,OptimizationHints,NetworkTimeServiceQuerying,Crashpad,DisableLoadExtensionCommandLineSwitch', // disable Crashpad to prevent orphaned crash-reporter processes; re-enable --load-extension (removed in Chrome 137)
+      '--disable-features=OptimizationGuideModelDownloading,OptimizationHintsFetching,OptimizationTargetPrediction,OptimizationHints,NetworkTimeServiceQuerying,Crashpad', // disable Crashpad to prevent orphaned crash-reporter processes
       '--disable-crash-reporter', // Prevent chrome_crashpad_handler zombie accumulation in CI
       '--disable-component-update', // Stop chrome from calling home so much (auto-update)
       '--disable-dev-shm-usage',
@@ -87,9 +87,8 @@ class ChromeDriver {
       },
     });
 
-    // Pin to Chrome 126 by default; allow override for bare-runner experiments.
     // Selenium Manager downloads Chrome for Testing (CfT) for the pinned version.
-    options.setBrowserVersion(process.env.CHROME_VERSION_OVERRIDE || '126');
+    options.setBrowserVersion('126');
 
     // Allow disabling DoT local testing
     if (process.env.SELENIUM_USE_SYSTEM_DN) {
@@ -99,19 +98,9 @@ class ChromeDriver {
       });
     }
 
-    // Chrome 136+ hides extension windows from window_handles by default.
-    // enableExtensionTargets must be inside goog:chromeOptions, not top-level.
-    // Patch the capability after setChromeOptions serializes Options into it.
     const builder = new Builder()
       .forBrowser('chrome')
       .setChromeOptions(options);
-
-    if (process.env.CHROME_VERSION_OVERRIDE) {
-      const caps = builder.getCapabilities();
-      const chromeOpts = caps.get('goog:chromeOptions') || {};
-      chromeOpts.enableExtensionTargets = true;
-      caps.set('goog:chromeOptions', chromeOpts);
-    }
 
     const service = new chrome.ServiceBuilder();
 

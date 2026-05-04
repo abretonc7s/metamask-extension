@@ -195,9 +195,6 @@ jobs:
       RUN_ATTEMPT: ${{ github.run_attempt }}
       # Run headless — no Xvfb/DISPLAY needed
       SELENIUM_HEADLESS: 'true'
-      # Use Chrome for Testing 136 instead of the default 126.
-      # Selenium Manager downloads CfT (not branded Chrome), so --load-extension works.
-      CHROME_VERSION_OVERRIDE: '136'
     steps:
       - name: Checkout and setup environment
         uses: MetaMask/action-checkout-and-setup@v3
@@ -205,7 +202,7 @@ jobs:
           is-high-risk-environment: false
           skip-allow-scripts: true
 
-      # CfT 140 binary needs shared libs that aren't on bare ubuntu-latest.
+      # CfT 126 binary needs shared libs that aren't on bare ubuntu-latest.
       # Installing google-chrome-stable via apt pulls in the full lib tree.
       - name: Install Chrome runtime dependencies
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends google-chrome-stable
