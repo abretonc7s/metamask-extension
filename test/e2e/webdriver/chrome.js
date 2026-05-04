@@ -34,7 +34,7 @@ class ChromeDriver {
   }) {
     const args = [
       `--proxy-server=${getProxyServer(proxyPort)}`, // Set proxy in the way that doesn't interfere with Selenium Manager
-      '--disable-features=OptimizationGuideModelDownloading,OptimizationHintsFetching,OptimizationTargetPrediction,OptimizationHints,NetworkTimeServiceQuerying,Crashpad', // Stop chrome from calling home so much (auto-downloads of AI models; time sync); disable Crashpad to prevent orphaned crash-reporter processes
+      '--disable-features=OptimizationGuideModelDownloading,OptimizationHintsFetching,OptimizationTargetPrediction,OptimizationHints,NetworkTimeServiceQuerying,Crashpad,DisableLoadExtensionCommandLineSwitch', // disable Crashpad to prevent orphaned crash-reporter processes; re-enable --load-extension (removed in Chrome 137)
       '--disable-crash-reporter', // Prevent chrome_crashpad_handler zombie accumulation in CI
       '--disable-component-update', // Stop chrome from calling home so much (auto-update)
       '--disable-dev-shm-usage',
@@ -77,6 +77,13 @@ class ChromeDriver {
 
     const options = new chrome.Options().addArguments(args);
     options.setAcceptInsecureCerts(true);
+
+    // Chrome 136+ hides extension windows from window_handles by default.
+    // This capability makes extension target pages (like dialogs) available again.
+    if (process.env.CHROME_USE_SYSTEM) {
+      options.set('enableExtensionTargets', true);
+    }
+
     options.setUserPreferences({
       'download.default_directory': `${process.cwd()}/test-artifacts/downloads`,
       'profile.content_settings.exceptions.clipboard': {
