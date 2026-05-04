@@ -77,12 +77,6 @@ class ChromeDriver {
     const options = new chrome.Options().addArguments(args);
     options.setAcceptInsecureCerts(true);
 
-    // Chrome 136+ hides extension windows from window_handles by default.
-    // This capability makes extension target pages (like dialogs) available again.
-    if (process.env.CHROME_VERSION_OVERRIDE) {
-      options.set('enableExtensionTargets', true);
-    }
-
     options.setUserPreferences({
       'download.default_directory': `${process.cwd()}/test-artifacts/downloads`,
       'profile.content_settings.exceptions.clipboard': {
@@ -105,9 +99,20 @@ class ChromeDriver {
       });
     }
 
+    // Chrome 136+ hides extension windows from window_handles by default.
+    // enableExtensionTargets must be inside goog:chromeOptions, not top-level.
+    // Patch the capability after setChromeOptions serializes Options into it.
     const builder = new Builder()
       .forBrowser('chrome')
       .setChromeOptions(options);
+
+    if (process.env.CHROME_VERSION_OVERRIDE) {
+      const caps = builder.getCapabilities();
+      const chromeOpts = caps.get('goog:chromeOptions') || {};
+      chromeOpts.enableExtensionTargets = true;
+      caps.set('goog:chromeOptions', chromeOpts);
+    }
+
     const service = new chrome.ServiceBuilder();
 
     // Enables Chrome logging. Default: enabled
