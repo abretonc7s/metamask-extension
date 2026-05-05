@@ -161,6 +161,10 @@
     "yarn-binary:hydrate": "corepack hydrate .yarn/yarn-corepack.tgz --activate"
   },
   "resolutions": {
+    "@metamask/7715-permission-types": "link:../smart-accounts-kit/packages/7715-permission-types",
+    "@metamask/delegation-core": "link:../smart-accounts-kit/packages/delegation-core",
+    "@metamask/delegation-deployments": "link:../smart-accounts-kit/packages/delegation-deployments",
+    "@metamask/gator-permissions-controller": "file:../core/packages/gator-permissions-controller",
     "@metamask/bridge-controller": "70.2.0",
     "@metamask/bridge-status-controller": "71.0.0",
     "@metamask/messenger@npm:^0.3.0": "^1.2.0",
