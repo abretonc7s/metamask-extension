@@ -9,7 +9,7 @@ import {
   firstPendingConfirmationSelector,
   internalSelectPendingApproval,
 } from '../../../selectors';
-import { selectUnapprovedMessage } from '../../../selectors/signatures';
+import { selectUnapprovedSignatureRequestById } from '../../../selectors/signatures';
 import {
   shouldUseRedesignForSignatures,
   shouldUseRedesignForTransactions,
@@ -45,7 +45,7 @@ const useCurrentConfirmation = (providedConfirmationId?: string) => {
   ) as TransactionMeta | undefined;
 
   const signatureMessage = useSelector((state) =>
-    selectUnapprovedMessage(state, confirmationIdForSelectors),
+    selectUnapprovedSignatureRequestById(state, confirmationIdForSelectors),
   );
 
   const useRedesignedForSignatures = shouldUseRedesignForSignatures({

@@ -1,4 +1,3 @@
-import { AbstractMessage } from '@metamask/message-manager';
 import { ApprovalRequest } from '@metamask/approval-controller';
 import {
   TransactionMeta,
@@ -7,6 +6,12 @@ import {
 } from '@metamask/transaction-controller';
 import { Json } from '@metamask/utils';
 import { ApprovalType } from '@metamask/controller-utils';
+import {
+  type SignatureRequest,
+  type MessageParamsPersonal,
+  SignatureRequestStatus,
+  SignatureRequestType as SignatureRequestTypeEnum,
+} from '@metamask/signature-controller';
 import { renderHookWithProvider } from '../../../../test/lib/render-helpers-navigate';
 import mockState from '../../../../test/data/mock-state.json';
 import { CHAIN_IDS } from '../../../../shared/constants/network';
@@ -15,9 +20,15 @@ import useCurrentConfirmation from './useCurrentConfirmation';
 const ID_MOCK = '123-456';
 const ID_2_MOCK = '456-789';
 
-const MESSAGE_MOCK = {
+const MESSAGE_MOCK: SignatureRequest = {
   id: ID_MOCK,
-  msgParams: {
+  chainId: CHAIN_IDS.MAINNET,
+  networkClientId: 'mainnet',
+  status: SignatureRequestStatus.Unapproved,
+  time: 0,
+  type: SignatureRequestTypeEnum.PersonalSign,
+  messageParams: {
+    from: '0x0',
     data: 'test',
   },
 };
@@ -61,9 +72,7 @@ function buildState({
   pendingApprovals,
   transaction,
 }: {
-  // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31973
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  message?: Partial<AbstractMessage & { msgParams: any }>;
+  message?: Partial<SignatureRequest>;
   pendingApprovals?: Partial<ApprovalRequest<Record<string, Json>>>[];
   transaction?: Partial<TransactionMeta>;
 }) {
@@ -73,9 +82,7 @@ function buildState({
       ...mockState.metamask,
       pendingApprovals: pendingApprovals ? arrayToIdMap(pendingApprovals) : {},
       transactions: transaction ? [transaction] : [],
-      unapprovedPersonalMsgs: message
-        ? { [message.id as string]: message }
-        : {},
+      signatureRequests: message ? { [message.id as string]: message } : {},
     },
   };
 }
@@ -172,7 +179,11 @@ describe('useCurrentConfirmation', () => {
     const currentConfirmation = runHook({
       message: {
         ...MESSAGE_MOCK,
-        msgParams: { siwe: { isSIWEMessage: true } },
+        messageParams: {
+          from: '0x0',
+          data: 'test',
+          siwe: { isSIWEMessage: true },
+        } as MessageParamsPersonal,
       },
       pendingApprovals: [{ ...APPROVAL_MOCK, type: ApprovalType.PersonalSign }],
     });
@@ -180,7 +191,9 @@ describe('useCurrentConfirmation', () => {
     expect(currentConfirmation).toStrictEqual(
       expect.objectContaining({
         id: APPROVAL_MOCK.id,
-        msgParams: { siwe: { isSIWEMessage: true } },
+        messageParams: expect.objectContaining({
+          siwe: { isSIWEMessage: true },
+        }),
       }),
     );
   });

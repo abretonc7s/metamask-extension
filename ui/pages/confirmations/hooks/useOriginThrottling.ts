@@ -28,8 +28,10 @@ export function useOriginThrottling() {
   const dispatch = useDispatch();
   const throttledOrigins = useSelector(selectThrottledOrigins);
   const { currentConfirmation } = useCurrentConfirmation();
-  const origin =
-    currentConfirmation?.origin || currentConfirmation?.messageParams?.origin;
+  // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31973
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const confirmation = currentConfirmation as any;
+  const origin = confirmation?.origin || confirmation?.messageParams?.origin;
   const originState = throttledOrigins[origin];
   const shouldThrottleOrigin = willNextRejectionReachThreshold(originState);
 
